@@ -23,7 +23,15 @@
   <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
     <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
       <div class="flex items-center gap-3 cursor-pointer" onclick="showHome()">
-        <div class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white font-bold text-lg">O</div>
+        <!-- Logo SVG -->
+        <div class="w-11 h-11 flex items-center justify-center">
+          <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="44" height="44" rx="12" fill="#4F46E5"/>
+            <circle cx="22" cy="22" r="9" stroke="white" stroke-width="2.5" fill="none"/>
+            <path d="M22 13 L22 22 L28 26" stroke="#FBBF24" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="22" cy="22" r="2" fill="#FBBF24"/>
+          </svg>
+        </div>
         <div>
           <h1 class="font-bold text-lg leading-tight">Orientation Kalla</h1>
           <p class="text-xs text-slate-500">Découvre ton chemin</p>
@@ -41,6 +49,15 @@
   <!-- Home -->
   <main id="home" class="max-w-5xl mx-auto px-4 py-12">
     <div class="text-center mb-12">
+      <!-- Grand logo sur l'accueil -->
+      <div class="flex justify-center mb-6">
+        <svg width="80" height="80" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="44" height="44" rx="12" fill="#4F46E5"/>
+          <circle cx="22" cy="22" r="9" stroke="white" stroke-width="2.5" fill="none"/>
+          <path d="M22 13 L22 22 L28 26" stroke="#FBBF24" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="22" cy="22" r="2" fill="#FBBF24"/>
+        </svg>
+      </div>
       <h2 class="text-4xl font-extrabold text-slate-900 mb-4">Quel est ton profil ?</h2>
       <p class="text-lg text-slate-600 max-w-2xl mx-auto">
         Trois questionnaires adaptés à ton âge pour découvrir tes centres d'intérêt, 
@@ -592,7 +609,6 @@ function calculateResult() {
     if (selected) scores[selected.type]++;
   });
 
-  // Find dominant and secondary
   const sorted = Object.entries(scores).filter(([k,v]) => v > 0).sort((a,b) => b[1] - a[1]);
   const dominant = sorted[0] ? sorted[0][0] : 'I';
   const secondary = sorted[1] ? sorted[1][0] : null;
@@ -610,7 +626,6 @@ function calculateResult() {
   document.getElementById('result-jobs').innerHTML = profile.jobs.map(j => `<li>${j}</li>`).join('');
   document.getElementById('result-advice').textContent = profile.advice;
 
-  // Scores display
   const scoresDiv = document.getElementById('result-scores');
   scoresDiv.innerHTML = sorted.map(([type, score]) => {
     const name = quizzes[currentLevel].profiles[type]?.name || type;
