@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Orientation Kalla — Découvre ton chemin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .card-hover { transition: all 0.25s ease; }
+    .card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1); }
+    .option-btn { transition: all 0.15s ease; }
+    .option-btn:hover { transform: scale(1.02); }
+    .option-btn.selected { border-color: #4f46e5; background-color: #eef2ff; }
+    .progress-bar { transition: width 0.4s ease; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="showHome()">
+        <div class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white font-bold text-lg">O</div>
+        <div>
+          <h1 class="font-bold text-lg leading-tight">Orientation Kalla</h1>
+          <p class="text-xs text-slate-500">Découvre ton chemin</p>
+        </div>
+      </div>
+      <nav class="hidden sm:flex gap-6 text-sm font-medium">
+        <button onclick="showHome()" class="text-slate-600 hover:text-indigo-600">Accueil</button>
+        <button onclick="startQuiz('primaire')" class="text-slate-600 hover:text-indigo-600">Primaire</button>
+        <button onclick="startQuiz('college')" class="text-slate-600 hover:text-indigo-600">Collège</button>
+        <button onclick="startQuiz('lycee')" class="text-slate-600 hover:text-indigo-600">Lycée</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Home -->
+  <main id="home" class="max-w-5xl mx-auto px-4 py-12">
+    <div class="text-center mb-12">
+      <h2 class="text-4xl font-extrabold text-slate-900 mb-4">Quel est ton profil ?</h2>
+      <p class="text-lg text-slate-600 max-w-2xl mx-auto">
+        Trois questionnaires adaptés à ton âge pour découvrir tes centres d'intérêt, 
+        tes forces et les métiers qui pourraient te plaire.
+      </p>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-6 mb-16">
+      <!-- Primaire -->
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 card-hover cursor-pointer" onclick="startQuiz('primaire')">
+        <div class="w-14 h-14 bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center text-2xl mb-4">🎨</div>
+        <h3 class="text-xl font-bold mb-2">Primaire</h3>
+        <p class="text-slate-500 text-sm mb-4">6 – 11 ans</p>
+        <p class="text-slate-600 text-sm mb-6">Découvre ce que tu aimes faire et explore des activités amusantes.</p>
+        <div class="text-indigo-600 font-semibold text-sm">8 questions →</div>
+      </div>
+
+      <!-- Collège -->
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 card-hover cursor-pointer" onclick="startQuiz('college')">
+        <div class="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center text-2xl mb-4">🔍</div>
+        <h3 class="text-xl font-bold mb-2">Collège</h3>
+        <p class="text-slate-500 text-sm mb-4">12 – 15 ans</p>
+        <p class="text-slate-600 text-sm mb-6">Explore tes intérêts, tes matières préférées et les familles de métiers.</p>
+        <div class="text-indigo-600 font-semibold text-sm">15 questions →</div>
+      </div>
+
+      <!-- Lycée -->
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 card-hover cursor-pointer" onclick="startQuiz('lycee')">
+        <div class="w-14 h-14 bg-violet-100 text-violet-600 rounded-2xl flex items-center justify-center text-2xl mb-4">🚀</div>
+        <h3 class="text-xl font-bold mb-2">Lycée</h3>
+        <p class="text-slate-500 text-sm mb-4">16 – 18 ans</p>
+        <p class="text-slate-600 text-sm mb-6">Prépare tes choix d'études, de filières et de projets professionnels.</p>
+        <div class="text-indigo-600 font-semibold text-sm">20 questions →</div>
+      </div>
+    </div>
+
+    <div class="bg-indigo-50 rounded-2xl p-8 text-center">
+      <h3 class="text-xl font-bold text-indigo-900 mb-2">Inspiré du modèle RIASEC</h3>
+      <p class="text-indigo-700 text-sm max-w-xl mx-auto">
+        Les résultats s'appuient sur les centres d'intérêt professionnels (Réaliste, Investigateur, Artistique, Social, Entreprenant, Conventionnel) 
+        pour t'ouvrir des portes, jamais pour t'enfermer.
+      </p>
+    </div>
+  </main>
+
+  <!-- Quiz Container -->
+  <div id="quiz-container" class="hidden max-w-2xl mx-auto px-4 py-10">
+    <div class="mb-6">
+      <div class="flex justify-between text-sm text-slate-500 mb-2">
+        <span id="quiz-level"></span>
+        <span id="progress-text">1 / 8</span>
+      </div>
+      <div class="w-full bg-slate-200 rounded-full h-2">
+        <div id="progress-bar" class="bg-indigo-600 h-2 rounded-full progress-bar" style="width: 12.5%"></div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+      <h2 id="question-text" class="text-xl font-semibold mb-6 leading-snug"></h2>
+      <div id="options" class="space-y-3"></div>
+      <div class="mt-8 flex justify-between">
+        <button id="btn-prev" onclick="prevQuestion()" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-600 font-medium hover:bg-slate-50 disabled:opacity-40" disabled>Précédent</button>
+        <button id="btn-next" onclick="nextQuestion()" class="px-6 py-2.5 rounded-xl bg-indigo-600 text-white font-medium hover:bg-indigo-700 disabled:opacity-40" disabled>Suivant</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Result -->
+  <div id="result-container" class="hidden max-w-3xl mx-auto px-4 py-12">
+    <div class="bg-white rounded-2xl border border-slate-200 p-8 shadow-sm">
+      <div class="text-center mb-8">
+        <div class="text-5xl mb-4" id="result-emoji">🌟</div>
+        <h2 class="text-2xl font-bold mb-2">Ton profil dominant</h2>
+        <p id="result-title" class="text-3xl font-extrabold text-indigo-600 mb-3"></p>
+        <p id="result-desc" class="text-slate-600 max-w-lg mx-auto"></p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4 mb-8">
+        <div class="bg-slate-50 rounded-xl p-5">
+          <h4 class="font-semibold mb-2 text-slate-700">Profil secondaire</h4>
+          <p id="result-secondary" class="text-indigo-600 font-medium"></p>
+        </div>
+        <div class="bg-slate-50 rounded-xl p-5">
+          <h4 class="font-semibold mb-2 text-slate-700">Répartition</h4>
+          <div id="result-scores" class="text-sm space-y-1"></div>
+        </div>
+      </div>
+
+      <div class="mb-8">
+        <h4 class="font-semibold mb-3">Métiers et activités à explorer</h4>
+        <ul id="result-jobs" class="list-disc list-inside text-slate-600 space-y-1"></ul>
+      </div>
+
+      <div class="mb-8">
+        <h4 class="font-semibold mb-3">Conseils pour avancer</h4>
+        <p id="result-advice" class="text-slate-600"></p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3 justify-center">
+        <button onclick="restartQuiz()" class="px-6 py-3 rounded-xl border border-slate-300 font-medium hover:bg-slate-50">Refaire le test</button>
+        <button onclick="showHome()" class="px-6 py-3 rounded-xl bg-indigo-600 text-white font-medium hover:bg-indigo-700">Retour à l'accueil</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="text-center text-slate-400 text-sm py-10">
+    Orientation Kalla · Outil d'exploration · Pas un diagnostic
+  </footer>
+
+<script>
+// ========== DATA ==========
+const quizzes = {
+  primaire: {
+    title: "Primaire (6-11 ans)",
+    questions: [
+      {
+        q: "Quand tu arrives à l'école, qu'est-ce que tu préfères faire ?",
+        options: [
+          { text: "Découvrir et apprendre de nouvelles choses", type: "I" },
+          { text: "Jouer et aider mes camarades", type: "S" },
+          { text: "Dessiner, colorier ou fabriquer des objets", type: "A" },
+          { text: "Organiser des jeux et proposer des idées", type: "E" }
+        ]
+      },
+      {
+        q: "Si ton professeur te donne un après-midi libre, que choisis-tu ?",
+        options: [
+          { text: "Faire des expériences et des découvertes", type: "I" },
+          { text: "Jouer avec les autres enfants", type: "S" },
+          { text: "Créer une histoire, un dessin ou un objet", type: "A" },
+          { text: "Préparer un jeu ou un petit spectacle", type: "E" }
+        ]
+      },
+      {
+        q: "Quel exercice préfères-tu à l'école ?",
+        options: [
+          { text: "Les mathématiques et les petits problèmes", type: "I" },
+          { text: "Les leçons sur les animaux et les personnes", type: "S" },
+          { text: "Le dessin, la musique et les activités manuelles", type: "A" },
+          { text: "La lecture, les exposés et les présentations", type: "E" }
+        ]
+      },
+      {
+        q: "Un camarade ne comprend pas son exercice. Que fais-tu ?",
+        options: [
+          { text: "Je lui explique comment trouver la solution", type: "I" },
+          { text: "Je l'encourage et je l'aide à ne pas abandonner", type: "S" },
+          { text: "Je lui montre une autre manière de faire", type: "A" },
+          { text: "Je lui propose de travailler ensemble étape par étape", type: "E" }
+        ]
+      },
+      {
+        q: "Quel cadeau te ferait le plus plaisir ?",
+        options: [
+          { text: "Un jeu de construction ou un kit d'expériences", type: "I" },
+          { text: "Un animal en peluche ou un jeu à partager", type: "S" },
+          { text: "Un coffret de peinture ou de bricolage", type: "A" },
+          { text: "Un jeu de société ou un jeu de stratégie", type: "E" }
+        ]
+      },
+      {
+        q: "Si tu pouvais visiter un endroit, lequel choisirais-tu ?",
+        options: [
+          { text: "Un laboratoire ou un centre scientifique", type: "I" },
+          { text: "Un zoo, un hôpital ou un centre de protection des animaux", type: "S" },
+          { text: "Un atelier d'art ou un studio de cinéma", type: "A" },
+          { text: "Une grande entreprise, un aéroport ou un chantier", type: "E" }
+        ]
+      },
+      {
+        q: "Dans un travail de groupe, quel rôle préfères-tu ?",
+        options: [
+          { text: "Trouver les réponses aux questions", type: "I" },
+          { text: "Encourager et aider les autres", type: "S" },
+          { text: "Imaginer et réaliser les créations", type: "A" },
+          { text: "Répartir les tâches et organiser le groupe", type: "E" }
+        ]
+      },
+      {
+        q: "Quand tu seras grand, qu'aimerais-tu surtout faire ?",
+        options: [
+          { text: "Découvrir, inventer ou comprendre le monde", type: "I" },
+          { text: "Soigner, protéger ou aider les autres", type: "S" },
+          { text: "Créer, dessiner, construire ou raconter des histoires", type: "A" },
+          { text: "Diriger des projets, organiser ou voyager", type: "E" }
+        ]
+      }
+    ],
+    profiles: {
+      I: { name: "Le petit Explorateur", emoji: "🔬", desc: "Tu aimes découvrir, comprendre et expérimenter. Tu es curieux et tu poses beaucoup de questions.", jobs: ["Scientifique", "Inventeur", "Ingénieur", "Astronaute", "Chercheur"], advice: "Essaie des expériences simples à la maison, regarde des documentaires et pose toutes tes questions !" },
+      S: { name: "Le petit Protecteur", emoji: "❤️", desc: "Tu aimes aider les autres, t'occuper des animaux et travailler en équipe. Tu es attentionné.", jobs: ["Médecin", "Enseignant", "Vétérinaire", "Infirmier", "Travailleur social"], advice: "Participe à des activités de groupe, aide tes camarades et prends soin des animaux autour de toi." },
+      A: { name: "Le petit Créateur", emoji: "🎨", desc: "Tu aimes imaginer, dessiner, fabriquer et raconter des histoires. Tu as beaucoup d'idées.", jobs: ["Artiste", "Designer", "Architecte", "Écrivain", "Musicien"], advice: "Dessine, fabrique des objets, invente des histoires et n'hésite pas à montrer tes créations." },
+      E: { name: "Le petit Organisateur", emoji: "📋", desc: "Tu aimes diriger, organiser des jeux et proposer des idées. Tu es dynamique et motivé.", jobs: ["Entrepreneur", "Chef d'équipe", "Commercial", "Organisateur d'événements"], advice: "Organise des petits projets avec tes amis et n'aie pas peur de proposer tes idées." }
+    }
+  },
+
+  college: {
+    title: "Collège (12-15 ans)",
+    questions: [
+      { q: "Quelle activité te plaît le plus pendant ton temps libre ?", options: [
+        { text: "Résoudre des énigmes, faire des calculs ou des expériences", type: "I" },
+        { text: "Discuter, conseiller ou aider mes proches", type: "S" },
+        { text: "Dessiner, écrire, photographier ou créer", type: "A" },
+        { text: "Organiser des activités, imaginer des projets ou vendre", type: "E" },
+        { text: "Construire, réparer ou manipuler des objets", type: "R" }
+      ]},
+      { q: "Quelle matière scolaire préfères-tu spontanément ?", options: [
+        { text: "Mathématiques et sciences physiques", type: "I" },
+        { text: "SVT et sciences humaines", type: "S" },
+        { text: "Français, langues et arts", type: "A" },
+        { text: "Histoire-géographie, économie", type: "E" },
+        { text: "Technologie et activités pratiques", type: "R" }
+      ]},
+      { q: "Face à un problème difficile, quelle est ta première réaction ?", options: [
+        { text: "Analyser les informations et chercher une solution logique", type: "I" },
+        { text: "Demander l'avis des personnes concernées", type: "S" },
+        { text: "Imaginer une solution originale", type: "A" },
+        { text: "Organiser les étapes pour résoudre le problème", type: "E" },
+        { text: "Essayer différentes méthodes directement", type: "R" }
+      ]},
+      { q: "Dans un travail de groupe, quel rôle prends-tu naturellement ?", options: [
+        { text: "Celui qui cherche les informations et analyse", type: "I" },
+        { text: "Celui qui s'assure que tout le monde va bien", type: "S" },
+        { text: "Celui qui propose des idées créatives", type: "A" },
+        { text: "Celui qui organise et dirige le groupe", type: "E" },
+        { text: "Celui qui réalise concrètement les tâches", type: "R" }
+      ]},
+      { q: "Quel type de projet scolaire te motiverait le plus ?", options: [
+        { text: "Une enquête scientifique ou un exposé technique", type: "I" },
+        { text: "Un projet d'aide ou de sensibilisation", type: "S" },
+        { text: "Une création artistique ou un journal", type: "A" },
+        { text: "Un mini-entreprise ou un événement", type: "E" },
+        { text: "La construction d'un objet ou d'une maquette", type: "R" }
+      ]},
+      { q: "Comment préfères-tu apprendre ?", options: [
+        { text: "En comprenant le pourquoi des choses", type: "I" },
+        { text: "En échangeant avec les autres", type: "S" },
+        { text: "En créant et en expérimentant librement", type: "A" },
+        { text: "En fixant des objectifs et en progressant", type: "E" },
+        { text: "En faisant et en manipulant", type: "R" }
+      ]},
+      { q: "Quelle qualité te décrit le mieux ?", options: [
+        { text: "Curieux et analytique", type: "I" },
+        { text: "Empathique et à l'écoute", type: "S" },
+        { text: "Imaginatif et original", type: "A" },
+        { text: "Ambitieux et motivé", type: "E" },
+        { text: "Pratique et concret", type: "R" }
+      ]},
+      { q: "Quel environnement de travail t'attire le plus ?", options: [
+        { text: "Un laboratoire ou un bureau d'études", type: "I" },
+        { text: "Un hôpital, une école ou une association", type: "S" },
+        { text: "Un atelier d'art ou un studio", type: "A" },
+        { text: "Une entreprise ou un bureau dynamique", type: "E" },
+        { text: "Un chantier, un atelier ou un terrain", type: "R" }
+      ]},
+      { q: "Face à un conflit entre camarades, que fais-tu ?", options: [
+        { text: "J'analyse la situation pour trouver une solution juste", type: "I" },
+        { text: "J'écoute chacun et je cherche à réconcilier", type: "S" },
+        { text: "Je propose une idée originale pour détendre l'atmosphère", type: "A" },
+        { text: "Je prends les choses en main pour calmer le jeu", type: "E" },
+        { text: "Je préfère rester en dehors et continuer mon activité", type: "R" }
+      ]},
+      { q: "Quel métier te semble le plus intéressant à découvrir ?", options: [
+        { text: "Ingénieur, chercheur ou informaticien", type: "I" },
+        { text: "Médecin, enseignant ou psychologue", type: "S" },
+        { text: "Designer, journaliste ou artiste", type: "A" },
+        { text: "Entrepreneur, commercial ou dirigeant", type: "E" },
+        { text: "Technicien, mécanicien ou constructeur", type: "R" }
+      ]},
+      { q: "Qu'est-ce qui te rend le plus fier ?", options: [
+        { text: "Avoir compris quelque chose de complexe", type: "I" },
+        { text: "Avoir aidé quelqu'un à se sentir mieux", type: "S" },
+        { text: "Avoir créé quelque chose d'original", type: "A" },
+        { text: "Avoir réussi un projet que j'ai dirigé", type: "E" },
+        { text: "Avoir fabriqué ou réparé quelque chose", type: "R" }
+      ]},
+      { q: "Comment réagis-tu face à une nouvelle technologie ?", options: [
+        { text: "Je veux comprendre comment elle fonctionne", type: "I" },
+        { text: "Je regarde comment elle peut aider les gens", type: "S" },
+        { text: "Je l'utilise pour créer des contenus", type: "A" },
+        { text: "Je vois les opportunités business", type: "E" },
+        { text: "Je regarde son utilité concrète et pratique", type: "R" }
+      ]},
+      { q: "Quel type de réussite professionnelle te motiverait ?", options: [
+        { text: "Devenir expert dans un domaine technique", type: "I" },
+        { text: "Avoir un impact positif sur la vie des autres", type: "S" },
+        { text: "Laisser une œuvre ou une création", type: "A" },
+        { text: "Construire une entreprise ou diriger", type: "E" },
+        { text: "Maîtriser un savoir-faire concret", type: "R" }
+      ]},
+      { q: "Dans dix ans, quelle situation te rendrait fier ?", options: [
+        { text: "Avoir résolu des problèmes complexes", type: "I" },
+        { text: "Avoir accompagné beaucoup de personnes", type: "S" },
+        { text: "Avoir créé quelque chose de reconnu", type: "A" },
+        { text: "Avoir développé une activité prospère", type: "E" },
+        { text: "Avoir construit ou fabriqué des choses utiles", type: "R" }
+      ]},
+      { q: "Si tu pouvais choisir ton avenir sans pression, que rechercherais-tu ?", options: [
+        { text: "Comprendre le monde et repousser les limites", type: "I" },
+        { text: "Être utile et améliorer la vie des autres", type: "S" },
+        { text: "Exprimer mes idées et laisser une création", type: "A" },
+        { text: "Construire quelque chose d'important et réussir", type: "E" },
+        { text: "Maîtriser un savoir-faire et réaliser des choses concrètes", type: "R" }
+      ]}
+    ],
+    profiles: {
+      I: { name: "Scientifique & Analytique", emoji: "🔬", desc: "Tu aimes comprendre, analyser et résoudre des problèmes. Tu es curieux et logique.", jobs: ["Ingénieur", "Chercheur", "Informaticien", "Data scientist", "Médecin"], advice: "Approfondis les maths et les sciences. Essaie la programmation et les clubs scientifiques." },
+      S: { name: "Humain & Social", emoji: "🤝", desc: "Tu es sensible aux autres, à l'entraide et aux relations humaines.", jobs: ["Médecin", "Enseignant", "Psychologue", "Travailleur social", "Infirmier"], advice: "Engage-toi dans des projets solidaires et développe ton écoute." },
+      A: { name: "Créatif & Communicant", emoji: "🎨", desc: "Tu aimes imaginer, créer et exprimer tes idées de façon originale.", jobs: ["Designer", "Journaliste", "Architecte", "Artiste", "Communication"], advice: "Travaille tes projets créatifs et explore les arts et les médias." },
+      E: { name: "Entrepreneurial & Managérial", emoji: "💼", desc: "Tu aimes diriger, convaincre, organiser et construire des projets.", jobs: ["Entrepreneur", "Commercial", "Manager", "Économiste", "Dirigeant"], advice: "Lance de petits projets, développe ton leadership et ta capacité à convaincre." },
+      R: { name: "Technique & Pratique", emoji: "🔧", desc: "Tu préfères le concret, la manipulation et la réalisation d'objets ou de systèmes.", jobs: ["Technicien", "Mécanicien", "Électricien", "Constructeur", "Ingénieur terrain"], advice: "Pratique les activités manuelles et techniques. Explore les filières technologiques." }
+    }
+  },
+
+  lycee: {
+    title: "Lycée (16-18 ans)",
+    questions: [
+      { q: "Quelle activité te motive le plus sur le long terme ?", options: [
+        { text: "Résoudre des problèmes complexes et innover", type: "I" },
+        { text: "Accompagner et améliorer la vie des personnes", type: "S" },
+        { text: "Créer, concevoir et exprimer des idées", type: "A" },
+        { text: "Diriger des projets et développer une activité", type: "E" },
+        { text: "Construire, optimiser et réaliser concrètement", type: "R" }
+      ]},
+      { q: "Quel type de formation te semble le plus attractif ?", options: [
+        { text: "Sciences, ingénierie, informatique ou recherche", type: "I" },
+        { text: "Santé, éducation, droit ou sciences sociales", type: "S" },
+        { text: "Arts, design, communication ou langues", type: "A" },
+        { text: "Gestion, commerce, économie ou entrepreneuriat", type: "E" },
+        { text: "BTP, industrie, logistique ou techniques", type: "R" }
+      ]},
+      { q: "Face à une décision importante avec peu d'informations, que fais-tu ?", options: [
+        { text: "J'analyse en profondeur les données disponibles", type: "I" },
+        { text: "Je consulte des personnes de confiance", type: "S" },
+        { text: "Je suis mon intuition créative", type: "A" },
+        { text: "Je prends une décision stratégique rapidement", type: "E" },
+        { text: "Je teste concrètement une solution", type: "R" }
+      ]},
+      { q: "Quel environnement professionnel t'attire le plus ?", options: [
+        { text: "Un laboratoire, un centre de recherche ou une tech company", type: "I" },
+        { text: "Un hôpital, une école ou une organisation humanitaire", type: "S" },
+        { text: "Une agence créative, un studio ou une rédaction", type: "A" },
+        { text: "Une entreprise dynamique, une startup ou un bureau de direction", type: "E" },
+        { text: "Un chantier, une usine, un atelier ou un terrain", type: "R" }
+      ]},
+      { q: "Quelle responsabilité accepterais-tu le plus volontiers ?", options: [
+        { text: "Diriger une équipe de recherche ou d'experts", type: "I" },
+        { text: "Coordonner un service humain ou médical", type: "S" },
+        { text: "Diriger la création d'un produit ou d'une campagne", type: "A" },
+        { text: "Diriger une entreprise ou un département stratégique", type: "E" },
+        { text: "Superviser un projet technique ou industriel", type: "R" }
+      ]},
+      { q: "Qu'est-ce qui te rendrait le plus fier dans 10 ans ?", options: [
+        { text: "Avoir contribué à une découverte ou une innovation", type: "I" },
+        { text: "Avoir eu un impact positif sur de nombreuses vies", type: "S" },
+        { text: "Avoir créé quelque chose de reconnu et original", type: "A" },
+        { text: "Avoir construit une entreprise solide et durable", type: "E" },
+        { text: "Avoir réalisé des projets concrets et utiles", type: "R" }
+      ]},
+      { q: "Comment gères-tu les risques dans un projet ?", options: [
+        { text: "J'analyse toutes les variables avant d'agir", type: "I" },
+        { text: "Je prends en compte l'impact sur les personnes", type: "S" },
+        { text: "J'accepte une part d'incertitude pour innover", type: "A" },
+        { text: "Je partage les risques avec des partenaires", type: "E" },
+        { text: "Je préfère des solutions éprouvées et concrètes", type: "R" }
+      ]},
+      { q: "Quel domaine économique t'intéresse le plus ?", options: [
+        { text: "Technologies, IA, recherche et innovation", type: "I" },
+        { text: "Santé, éducation et politiques sociales", type: "S" },
+        { text: "Médias, culture et industries créatives", type: "A" },
+        { text: "Finance, commerce international et marchés", type: "E" },
+        { text: "Énergie, transports, mines et infrastructures", type: "R" }
+      ]},
+      { q: "Quelle compétence aimerais-tu le plus développer ?", options: [
+        { text: "L'analyse de données et la résolution de problèmes", type: "I" },
+        { text: "L'écoute, le leadership bienveillant et l'accompagnement", type: "S" },
+        { text: "La créativité, la communication et le design", type: "A" },
+        { text: "La négociation, la stratégie et le management", type: "E" },
+        { text: "Les compétences techniques et opérationnelles", type: "R" }
+      ]},
+      { q: "Si tu devais choisir une carrière internationale, dans quel domaine ?", options: [
+        { text: "Recherche scientifique ou ingénierie mondiale", type: "I" },
+        { text: "Organisations internationales ou humanitaires", type: "S" },
+        { text: "Arts, médias ou communication globale", type: "A" },
+        { text: "Commerce international et développement d'affaires", type: "E" },
+        { text: "Grands projets d'infrastructure ou industriels", type: "R" }
+      ]},
+      { q: "Comment préfères-tu travailler ?", options: [
+        { text: "En profondeur, seul ou en petite équipe experte", type: "I" },
+        { text: "En contact régulier avec les gens", type: "S" },
+        { text: "Avec une grande liberté créative", type: "A" },
+        { text: "En menant des équipes vers des objectifs", type: "E" },
+        { text: "Sur le terrain, avec des résultats visibles", type: "R" }
+      ]},
+      { q: "Quelle affirmation te ressemble le plus ?", options: [
+        { text: "Je veux comprendre comment le monde fonctionne", type: "I" },
+        { text: "Je veux être utile aux autres", type: "S" },
+        { text: "Je veux laisser une empreinte créative", type: "A" },
+        { text: "Je veux construire et diriger quelque chose de grand", type: "E" },
+        { text: "Je veux réaliser des choses concrètes et durables", type: "R" }
+      ]},
+      { q: "Face à une critique sur ton travail, ta réaction ?", options: [
+        { text: "J'analyse ce qui est pertinent pour m'améliorer", type: "I" },
+        { text: "Je prends en compte le ressenti de la personne", type: "S" },
+        { text: "Je défends ma vision créative tout en écoutant", type: "A" },
+        { text: "Je vois cela comme une opportunité de progresser", type: "E" },
+        { text: "Je regarde les faits concrets et j'ajuste", type: "R" }
+      ]},
+      { q: "Quel type de réussite professionnelle te satisferait le plus ?", options: [
+        { text: "Devenir une référence dans un domaine scientifique", type: "I" },
+        { text: "Avoir un impact positif sur la vie des personnes", type: "S" },
+        { text: "Créer des œuvres ou influencer les idées", type: "A" },
+        { text: "Construire une entreprise ou diriger une organisation", type: "E" },
+        { text: "Participer à de grandes réalisations techniques", type: "R" }
+      ]},
+      { q: "Si tu pouvais suivre une expérience de 3 mois, laquelle choisirais-tu ?", options: [
+        { text: "Un programme de recherche ou de programmation", type: "I" },
+        { text: "Une expérience dans un établissement de santé ou association", type: "S" },
+        { text: "Un stage en création, média ou design", type: "A" },
+        { text: "Un stage en entreprise, finance ou commerce", type: "E" },
+        { text: "Une immersion en industrie, ingénierie ou construction", type: "R" }
+      ]},
+      { q: "Comment réagis-tu devant une tâche complexe ?", options: [
+        { text: "Je décompose le problème et analyse les données", type: "I" },
+        { text: "Je prends en compte les personnes concernées", type: "S" },
+        { text: "Je cherche une approche originale", type: "A" },
+        { text: "Je définis une stratégie et des priorités", type: "E" },
+        { text: "Je cherche à tester une solution concrète", type: "R" }
+      ]},
+      { q: "Quel apprentissage te semble le plus motivant ?", options: [
+        { text: "Maîtriser une discipline scientifique ou numérique", type: "I" },
+        { text: "Comprendre les comportements humains", type: "S" },
+        { text: "Développer mon expression et ma créativité", type: "A" },
+        { text: "Apprendre à gérer une organisation et des ressources", type: "E" },
+        { text: "Maîtriser les technologies et systèmes industriels", type: "R" }
+      ]},
+      { q: "Quelle activité accepterais-tu de pratiquer pendant plusieurs années pour devenir excellent ?", options: [
+        { text: "Des recherches, calculs et analyses approfondies", type: "I" },
+        { text: "L'accompagnement et la prise en charge des personnes", type: "S" },
+        { text: "La création, l'écriture et la communication", type: "A" },
+        { text: "La gestion, la négociation et le développement de projets", type: "E" },
+        { text: "La conception, les essais et la réalisation technique", type: "R" }
+      ]},
+      { q: "Dans quel contexte aimerais-tu travailler ?", options: [
+        { text: "Un environnement intellectuellement stimulant", type: "I" },
+        { text: "Un environnement humain et collaboratif", type: "S" },
+        { text: "Un environnement libre et créatif", type: "A" },
+        { text: "Un environnement ambitieux et compétitif", type: "E" },
+        { text: "Un environnement concret et opérationnel", type: "R" }
+      ]},
+      { q: "Quelle est ta plus grande ambition professionnelle ?", options: [
+        { text: "Innover et contribuer à la connaissance", type: "I" },
+        { text: "Aider et accompagner les autres", type: "S" },
+        { text: "Exprimer ma créativité et mon individualité", type: "A" },
+        { text: "Réussir professionnellement et financièrement", type: "E" },
+        { text: "Réaliser des projets concrets et durables", type: "R" }
+      ]}
+    ],
+    profiles: {
+      I: { name: "Scientifique & Technologique", emoji: "🧠", desc: "Tu es attiré par la compréhension, l'analyse et l'innovation. Tu aimes les défis intellectuels.", jobs: ["Ingénieur", "Chercheur", "Data Scientist", "Médecin spécialiste", "Informaticien", "Analyste"], advice: "Vise des filières scientifiques ou technologiques (prépa, licence sciences, écoles d'ingénieurs). Développe l'anglais et les compétences numériques." },
+      S: { name: "Humain, Santé & Société", emoji: "❤️", desc: "Tu places l'humain au centre. Tu veux être utile et accompagner les autres.", jobs: ["Médecin", "Psychologue", "Enseignant", "Travailleur social", "Infirmier", "Juriste"], advice: "Explore les filières santé, sciences humaines, droit ou éducation. Développe ton écoute et ta capacité d'analyse des situations humaines." },
+      A: { name: "Créatif & Communication", emoji: "🎭", desc: "Tu as besoin d'exprimer ta créativité et de communiquer des idées originales.", jobs: ["Designer", "Journaliste", "Architecte", "Responsable communication", "Artiste", "Réalisateur"], advice: "Travaille un portfolio, explore les écoles d'art, de design, de communication ou de journalisme. Maîtrise les outils numériques créatifs." },
+      E: { name: "Économie, Management & Entrepreneuriat", emoji: "📈", desc: "Tu es orienté vers l'action, la stratégie, le développement et la prise de responsabilité.", jobs: ["Entrepreneur", "Manager", "Commercial international", "Consultant", "Directeur", "Financier"], advice: "Oriente-toi vers la gestion, le commerce international, les écoles de commerce ou l'entrepreneuriat. Développe ton réseau et ta capacité de négociation." },
+      R: { name: "Industrie, Technique & Développement", emoji: "⚙️", desc: "Tu préfères le concret, les réalisations tangibles et les environnements techniques.", jobs: ["Ingénieur BTP", "Technicien supérieur", "Responsable logistique", "Chef de chantier", "Ingénieur industriel"], advice: "Explore les filières technologiques, le BTP, l'industrie, la logistique. Les IUT, BTS et écoles d'ingénieurs spécialisées te conviendront bien." }
+    }
+  }
+};
+
+// ========== STATE ==========
+let currentLevel = null;
+let currentQuestions = [];
+let currentIndex = 0;
+let answers = [];
+let scores = {};
+
+// ========== FUNCTIONS ==========
+function showHome() {
+  document.getElementById('home').classList.remove('hidden');
+  document.getElementById('quiz-container').classList.add('hidden');
+  document.getElementById('result-container').classList.add('hidden');
+}
+
+function startQuiz(level) {
+  currentLevel = level;
+  currentQuestions = quizzes[level].questions;
+  currentIndex = 0;
+  answers = [];
+  scores = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 };
+
+  document.getElementById('home').classList.add('hidden');
+  document.getElementById('result-container').classList.add('hidden');
+  document.getElementById('quiz-container').classList.remove('hidden');
+
+  document.getElementById('quiz-level').textContent = quizzes[level].title;
+  showQuestion();
+}
+
+function showQuestion() {
+  const q = currentQuestions[currentIndex];
+  document.getElementById('question-text').textContent = q.q;
+  document.getElementById('progress-text').textContent = `${currentIndex + 1} / ${currentQuestions.length}`;
+  document.getElementById('progress-bar').style.width = `${((currentIndex + 1) / currentQuestions.length) * 100}%`;
+
+  const optionsDiv = document.getElementById('options');
+  optionsDiv.innerHTML = '';
+
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn w-full text-left px-5 py-4 rounded-xl border-2 border-slate-200 hover:border-indigo-300 bg-white';
+    if (answers[currentIndex] === i) btn.classList.add('selected');
+    btn.innerHTML = `<span class="font-medium">${opt.text}</span>`;
+    btn.onclick = () => selectOption(i);
+    optionsDiv.appendChild(btn);
+  });
+
+  document.getElementById('btn-prev').disabled = currentIndex === 0;
+  document.getElementById('btn-next').disabled = answers[currentIndex] === undefined;
+  document.getElementById('btn-next').textContent = currentIndex === currentQuestions.length - 1 ? 'Voir mon résultat' : 'Suivant';
+}
+
+function selectOption(index) {
+  answers[currentIndex] = index;
+  showQuestion();
+}
+
+function nextQuestion() {
+  if (answers[currentIndex] === undefined) return;
+
+  if (currentIndex < currentQuestions.length - 1) {
+    currentIndex++;
+    showQuestion();
+  } else {
+    calculateResult();
+  }
+}
+
+function prevQuestion() {
+  if (currentIndex > 0) {
+    currentIndex--;
+    showQuestion();
+  }
+}
+
+function calculateResult() {
+  scores = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 };
+
+  currentQuestions.forEach((q, i) => {
+    const selected = q.options[answers[i]];
+    if (selected) scores[selected.type]++;
+  });
+
+  // Find dominant and secondary
+  const sorted = Object.entries(scores).filter(([k,v]) => v > 0).sort((a,b) => b[1] - a[1]);
+  const dominant = sorted[0] ? sorted[0][0] : 'I';
+  const secondary = sorted[1] ? sorted[1][0] : null;
+
+  const profile = quizzes[currentLevel].profiles[dominant];
+  const secProfile = secondary ? quizzes[currentLevel].profiles[secondary] : null;
+
+  document.getElementById('quiz-container').classList.add('hidden');
+  document.getElementById('result-container').classList.remove('hidden');
+
+  document.getElementById('result-emoji').textContent = profile.emoji;
+  document.getElementById('result-title').textContent = profile.name;
+  document.getElementById('result-desc').textContent = profile.desc;
+  document.getElementById('result-secondary').textContent = secProfile ? secProfile.name : 'Aucun profil secondaire marqué';
+  document.getElementById('result-jobs').innerHTML = profile.jobs.map(j => `<li>${j}</li>`).join('');
+  document.getElementById('result-advice').textContent = profile.advice;
+
+  // Scores display
+  const scoresDiv = document.getElementById('result-scores');
+  scoresDiv.innerHTML = sorted.map(([type, score]) => {
+    const name = quizzes[currentLevel].profiles[type]?.name || type;
+    return `<div class="flex justify-between"><span>${name}</span><span class="font-medium">${score}</span></div>`;
+  }).join('');
+}
+
+function restartQuiz() {
+  startQuiz(currentLevel);
+}
+</script>
+</body>
+</html>
